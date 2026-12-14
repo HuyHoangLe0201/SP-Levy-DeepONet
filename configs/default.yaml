@@ -1,0 +1,49 @@
+seed: 42
+device: "cuda"
+
+problem:
+  name: "duffing_levy_fokker_planck_1d"
+  dim: 1
+  compactification_scale_ell: 2.0
+  drift_degree_gamma: 3
+  sensor_domain_x: [-5.0, 5.0]
+  eval_domain_x: [-12.0, 12.0]
+  domain_t: [0.0, 2.0]
+  stiffness_linear_range: [-1.0, 1.0]
+  stiffness_nonlinear_range: [0.5, 2.0]
+  diffusion_range: [0.1, 0.5]
+  levy_alpha_range: [1.3, 2.0]
+  jump_intensity_range: [0.0, 0.5]
+
+levy_operator:
+  singularity_cutoff_eps: 0.05
+  local_jump_samples_n1: 12
+  shared_bulk_samples_n2: 24
+  mis_defensive_omega: 0.5
+  antithetic_sampling: true
+
+model:
+  architecture_type: "compactified_tail_matched_gibbs"
+  branch_sensors: 64
+  branch_hidden_dims: [80, 80]
+  trunk_hidden_dims: [80, 80]
+  fourier_features: 16
+  latent_dim_r: 48
+  activation: "silu"
+  normalization_quadrature_points: 128
+  tail_exponent_correction: false
+
+training:
+  epochs: 360
+  ic_warmup_steps: 350
+  batch_size_params: 12
+  collocation_x: 32
+  collocation_t: 5
+  learning_rate: 1.5e-3
+  gauge_centering: true
+  lambda_ic: 20.0
+
+evaluation:
+  mc_samples_reference: 1000000
+  dt_reference: 0.001
+  tail_threshold_range: [1.0e-6, 1.0e-2]
